@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IND FIT — One Pass. Every Gym. Every Trial.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Anton / Teko style condensed display + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#090A0B',
+            charcoal: '#141619',
+            steel: '#1F2328',
+            volt: '#C8FF00',
+            voltDark: '#A3D900',
+          },
+          fontFamily: {
+            display: ['"Barlow Condensed"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Athletic Dark Theme & Custom Textures */
+    body {
+      background-color: #090A0B;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Diagonal Racing Stripes Texture */
+    .bg-racing-stripes {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(200, 255, 0, 0.03),
+        rgba(200, 255, 0, 0.03) 2px,
+        transparent 2px,
+        transparent 18px
+      );
+    }
+
+    .bg-grid-dark {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Volt Glow Hover Effects */
+    .volt-glow:hover {
+      box-shadow: 0 0 28px rgba(200, 255, 0, 0.35);
+    }
+    .card-volt-hover {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-volt-hover:hover {
+      border-color: #C8FF00;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(200, 255, 0, 0.12);
+    }
+
+    /* Kinetic Marquee Animation */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 24s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Subtle Pulse for Live Badge */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #090A0B; }
+    ::-webkit-scrollbar-thumb { background: #262A30; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C8FF00; }
+
+    /* Modal Backdrop Animation */
+    .modal-enter {
+      animation: modalFadeIn 0.2s ease-out forwards;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-white antialiased selection:bg-volt selection:text-obsidian">
+
+  <!-- 1. STICKY NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-obsidian/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2 group">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-volt text-obsidian font-display font-extrabold text-xl transition-transform group-hover:rotate-6">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+          </svg>
+        </span>
+        <span class="font-display text-3xl font-extrabold italic tracking-tight text-white">
+          IND <span class="text-volt">FIT</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold uppercase tracking-wider text-zinc-300">
+        <a href="#passes" class="hover:text-volt transition-colors">Passes</a>
+        <a href="#careers" class="hover:text-volt transition-colors">Careers</a>
+        <a href="#for-gyms" class="hover:text-volt transition-colors">For Gyms</a>
+        <a href="#roadmap" class="hover:text-volt transition-colors">Roadmap</a>
+      </nav>
+
+      <!-- CTA + Mobile Menu Toggle -->
+      <div class="flex items-center gap-3">
+        <button onclick="openEarlyAccessModal('Athlete')" class="volt-glow rounded-md bg-volt px-4 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-obsidian transition-all hover:bg-voltDark active:scale-95">
+          Get Early Access
+        </button>
+        <button id="mobileMenuBtn" class="md:hidden rounded-md border border-white/15 p-2 text-zinc-300 hover:text-volt hover:border-volt">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Nav -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-charcoal px-4 py-4 space-y-3">
+      <a href="#passes" class="block text-sm font-bold uppercase tracking-wider text-zinc-200 hover:text-volt">Passes</a>
+      <a href="#careers" class="block text-sm font-bold uppercase tracking-wider text-zinc-200 hover:text-volt">Careers</a>
+      <a href="#for-gyms" class="block text-sm font-bold uppercase tracking-wider text-zinc-200 hover:text-volt">For Gyms</a>
+      <a href="#roadmap" class="block text-sm font-bold uppercase tracking-wider text-zinc-200 hover:text-volt">Roadmap</a>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION -->
+  <section class="relative overflow-hidden bg-grid-dark bg-racing-stripes border-b border-white/10">
+    <!-- Subtle Ambient Radial Glow -->
+    <div class="pointer-events-none absolute -top-24 right-0 h-[500px] w-[500px] rounded-full bg-volt/10 blur-[120px]"></div>
+    <div class="pointer-events-none absolute bottom-0 left-0 h-[320px] w-[320px] rounded-full bg-white/5 blur-[100px]"></div>
+
+    <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24 lg:px-8">
+      <!-- Left: Athletic Copy -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-volt/30 bg-volt/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-volt">
+          <span class="live-dot h-2 w-2 rounded-full bg-volt"></span>
+          Pan-India Fitness & Sports-Tech Platform
+        </div>
+
+        <h1 class="font-display text-6xl font-extrabold italic uppercase leading-[0.92] tracking-tight sm:text-7xl lg:text-8xl">
+          One Pass.<br />
+          <span class="text-volt">Every Gym.</span><br />
+          Every Trial.
+        </h1>
+
+        <p class="max-w-xl text-base sm:text-lg text-zinc-400 leading-relaxed">
+          Break free from locked single-city gym plans. Train at partner gyms pan-India and turn every workout into a verified sports career profile.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="#passes" class="volt-glow inline-flex items-center gap-2 rounded-md bg-volt px-7 py-3.5 text-sm font-extrabold uppercase tracking-wider text-obsidian transition-all hover:bg-voltDark">
+            Explore Passes
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+            </svg>
+          </a>
+          <a href="#careers" class="inline-flex items-center gap-2 rounded-md border border-white/20 bg-charcoal px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-white transition-all hover:border-volt hover:text-volt">
+            Browse Live Trials
+          </a>
+        </div>
+
+        <!-- Micro Trust Metrics -->
+        <div class="flex flex-wrap items-center gap-6 pt-6 border-t border-white/10 text-xs uppercase tracking-widest text-zinc-400">
+          <div><span class="font-display text-2xl font-bold text-white mr-1">1,000+</span> Partner Gym Target</div>
+          <div><span class="font-display text-2xl font-bold text-volt mr-1">65%</span> Tier 2/3 Growth</div>
+          <div><span class="font-display text-2xl font-bold text-white mr-1">100%</span> Verified Credentials</div>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Floating Digital Athlete Pass -->
+      <div class="lg:col-span-5 flex justify-center lg:justify-end">
+        <div class="relative w-full max-w-sm rounded-2xl border border-volt/40 bg-charcoal p-6 shadow-2xl shadow-volt/10 transition-transform hover:scale-[1.02]">
+          <!-- Card Header -->
+          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="h-6 w-6 rounded bg-volt flex items-center justify-center text-obsidian font-extrabold">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+              </span>
+              <span class="font-display text-xl font-extrabold italic tracking-wide">DIGITAL ATHLETE PASS</span>
+            </div>
+            <span class="inline-flex items-center gap-1 rounded bg-volt/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-volt border border-volt/30">
+              <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Verified
+            </span>
+          </div>
+
+          <!-- Athlete Info -->
+          <div class="my-5 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-zinc-500">Athlete ID: #IF-2026-884</p>
+              <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-white mt-0.5">Aarav Deshmukh</h3>
+              <p class="text-xs text-zinc-400">Track & Strength • Pan-India Pro</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase tracking-widest text-zinc-500">Active Credits</p>
+              <p id="heroCreditsDisplay" class="font-display text-4xl font-extrabold text-volt leading-none">24</p>
+            </div>
+          </div>
+
+          <!-- Mock QR Code Area (Crisp Inline SVG) -->
+          <div class="rounded-xl bg-white p-4 flex items-center justify-center relative overflow-hidden">
+            <svg class="h-36 w-36 text-obsidian" viewBox="0 0 120 120" fill="currentColor">
+              <!-- Corner squares -->
+              <path d="M10 10h30v30H10V10zm6 6v18h18V16H16zm4 4h10v10H20V20z"/>
+              <path d="M80 10h30v30H80V10zm6 6v18h18V16H86zm4 4h10v10H90V20z"/>
+              <path d="M10 80h30v30H10V80zm6 6v18h18V86H16zm4 4h10v10H20V90z"/>
+              <!-- Data dots -->
+              <rect x="48" y="12" width="6" height="6"/><rect x="60" y="12" width="6" height="6"/>
+              <rect x="48" y="24" width="6" height="12"/><rect x="66" y="24" width="6" height="6"/>
+              <rect x="12" y="48" width="12" height="6"/><rect x="30" y="48" width="6" height="12"/>
+              <rect x="48" y="48" width="18" height="6"/><rect x="72" y="48" width="6" height="18"/>
+              <rect x="84" y="48" width="12" height="6"/><rect x="102" y="48" width="6" height="12"/>
+              <rect x="12" y="60" width="6" height="12"/><rect x="42" y="60" width="12" height="6"/>
+              <rect x="60" y="60" width="6" height="18"/><rect x="84" y="66" width="12" height="6"/>
+              <rect x="48" y="84" width="12" height="6"/><rect x="66" y="84" width="6" height="12"/>
+              <rect x="84" y="84" width="6" height="18"/><rect x="96" y="84" width="12" height="6"/>
+              <rect x="48" y="96" width="6" height="12"/><rect x="60" y="102" width="18" height="6"/>
+              <rect x="96" y="96" width="12" height="12"/>
+            </svg>
+          </div>
+
+          <!-- Footer Action -->
+          <div class="mt-4 flex items-center justify-between text-xs">
+            <span class="text-zinc-400">Scan at any IND FIT desk</span>
+            <a href="#passes" class="font-bold text-volt hover:underline uppercase tracking-wider">Test Check-In →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. KINETIC MARQUEE TICKER -->
+  <div class="relative overflow-hidden bg-volt py-3 text-obsidian border-y border-obsidian">
+    <div class="animate-marquee font-display text-lg font-extrabold italic uppercase tracking-widest flex items-center gap-8">
+      <span>TRAIN ANYWHERE</span> • <span>VERIFY EVERYTHING</span> • <span>1,000+ PARTNER GYMS</span> • <span>KHELO INDIA & STATE TRIALS</span> • <span>NO LOCK-IN CONTRACTS</span> • <span>BUILT FOR TIER 2/3 & METROS</span> •
+      <span>TRAIN ANYWHERE</span> • <span>VERIFY EVERYTHING</span> • <span>1,000+ PARTNER GYMS</span> • <span>KHELO INDIA & STATE TRIALS</span> • <span>NO LOCK-IN CONTRACTS</span> • <span>BUILT FOR TIER 2/3 & METROS</span> •
+    </div>
+  </div>
+
+  <!-- 4. DUAL ENGINE BENTO GRID -->
+  <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-volt">The Dual Engine Architecture</p>
+        <h2 class="font-display text-4xl sm:text-5xl font-extrabold italic uppercase tracking-tight mt-1">
+          Built For Access. Engineered For Careers.
+        </h2>
+      </div>
+      <p class="max-w-md text-sm text-zinc-400">
+        Four interconnected modules powering India's first multi-sided fitness and athletic career ecosystem.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-12">
+      <!-- Card 1 (Wide) -->
+      <div class="card-volt-hover md:col-span-7 rounded-2xl border border-white/10 bg-charcoal p-8 flex flex-col justify-between">
+        <div>
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-volt/15 text-volt font-display font-bold text-xl">01</div>
+          <h3 class="font-display text-3xl font-extrabold italic uppercase tracking-wide">Universal Gym Pass</h3>
+          <p class="mt-2 max-w-lg text-sm text-zinc-400 leading-relaxed">
+            Flexible credit packs unlocking partner gyms across Tier 2/3 and metro cities. Scan in via instant QR check-in—zero long-term lock-ins when you move, travel, or switch semesters.
+          </p>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-300">
+          <span class="rounded bg-steel px-3 py-1">QR Check-In</span>
+          <span class="rounded bg-steel px-3 py-1">Credit Rollover</span>
+          <span class="rounded bg-steel px-3 py-1">Pan-India Mobility</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card-volt-hover md:col-span-5 rounded-2xl border border-white/10 bg-charcoal p-8 flex flex-col justify-between">
+        <div>
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-volt/15 text-volt font-display font-bold text-xl">02</div>
+          <h3 class="font-display text-3xl font-extrabold italic uppercase tracking-wide">Smart Opportunity Engine</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+            Personalized alerts for district/state trials, coaching jobs, scholarships, and accredited certifications matched directly to your sport and location.
+          </p>
+        </div>
+        <div class="mt-6 text-xs font-bold uppercase tracking-wider text-volt">Real-time Matching →</div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card-volt-hover md:col-span-5 rounded-2xl border border-white/10 bg-charcoal p-8 flex flex-col justify-between">
+        <div>
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-volt/15 text-volt font-display font-bold text-xl">03</div>
+          <h3 class="font-display text-3xl font-extrabold italic uppercase tracking-wide">Verified Fitness Profile</h3>
+          <p class="mt-2 text-sm text-zinc-400 leading-relaxed">
+            Your portable athletic resume. Consistency logs, competition history, and federation-verified badges that scouts, academies, and gyms actually trust.
+          </p>
+        </div>
+        <div class="mt-6 text-xs font-bold uppercase tracking-wider text-volt">Tamper-Proof Credentials →</div>
+      </div>
+
+      <!-- Card 4 (Wide) -->
+      <div class="card-volt-hover md:col-span-7 rounded-2xl border border-white/10 bg-charcoal p-8 flex flex-col justify-between bg-racing-stripes">
+        <div>
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-volt/15 text-volt font-display font-bold text-xl">04</div>
+          <h3 class="font-display text-3xl font-extrabold italic uppercase tracking-wide">Partner B2B Dashboard</h3>
+          <p class="mt-2 max-w-lg text-sm text-zinc-400 leading-relaxed">
+            Built for independent gym owners. Monetize off-peak capacity with automated per-visit payouts, live footfall analytics, slot caps, and instant member verification.
+          </p>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-300">
+          <span class="rounded bg-steel px-3 py-1">Automated Payouts</span>
+          <span class="rounded bg-steel px-3 py-1">Peak/Off-Peak Controls</span>
+          <span class="rounded bg-steel px-3 py-1">Footfall Analytics</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. INTERACTIVE LIVE GYM & CREDIT PASS SIMULATOR -->
+  <section id="passes" class="border-y border-white/10 bg-charcoal/50 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-volt">Interactive Simulator</p>
+          <h2 class="font-display text-4xl sm:text-5xl font-extrabold italic uppercase tracking-tight mt-1">
+            Pick Your Tier. Simulate A Check-In.
+          </h2>
+        </div>
+
+        <!-- Live Credit Balance Pill -->
+        <div class="inline-flex items-center gap-4 rounded-xl border border-volt/40 bg-obsidian px-5 py-3">
+          <div>
+            <p class="text-[10px] uppercase tracking-widest text-zinc-400">Simulator Credits</p>
+            <p class="font-display text-3xl font-extrabold text-volt leading-none">
+              <span id="simCredits">24</span> <span class="text-sm font-sans font-medium text-zinc-400">/ month</span>
+            </p>
+          </div>
+          <button onclick="resetCredits()" class="rounded border border-white/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-300 hover:border-volt hover:text-volt">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Pass Tier Switcher -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3 mb-12">
+        <button onclick="selectTier('city', 12, 'City Flex')" id="tier-city" class="tier-btn rounded-xl border border-white/15 bg-obsidian p-6 text-left transition-all hover:border-volt">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest text-zinc-400">Starter</span>
+            <span class="rounded bg-steel px-2 py-0.5 text-[10px] font-bold text-zinc-300">12 Credits</span>
+          </div>
+          <h3 class="font-display text-3xl font-extrabold italic uppercase mt-2">City Flex</h3>
+          <p class="font-display text-2xl font-bold text-white mt-1">₹999 <span class="text-xs font-sans font-normal text-zinc-400">/ mo</span></p>
+          <p class="text-xs text-zinc-400 mt-2">Access partner gyms within your home city. Ideal for students.</p>
+        </button>
+
+        <button onclick="selectTier('regional', 24, 'Regional Pro')" id="tier-regional" class="tier-btn rounded-xl border-2 border-volt bg-obsidian p-6 text-left transition-all shadow-lg shadow-volt/10">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest text-volt">Most Popular</span>
+            <span class="rounded bg-volt px-2 py-0.5 text-[10px] font-extrabold text-obsidian">24 Credits</span>
+          </div>
+          <h3 class="font-display text-3xl font-extrabold italic uppercase mt-2">Regional Pro</h3>
+          <p class="font-display text-2xl font-bold text-volt mt-1">₹1,799 <span class="text-xs font-sans font-normal text-zinc-400">/ mo</span></p>
+          <p class="text-xs text-zinc-400 mt-2">Multi-city access across your state & regional clusters + Trial Alerts.</p>
+        </button>
+
+        <button onclick="selectTier('panindia', 40, 'Pan-India All-Access')" id="tier-panindia" class="tier-btn rounded-xl border border-white/15 bg-obsidian p-6 text-left transition-all hover:border-volt">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest text-zinc-400">Elite</span>
+            <span class="rounded bg-steel px-2 py-0.5 text-[10px] font-bold text-zinc-300">40 Credits</span>
+          </div>
+          <h3 class="font-display text-3xl font-extrabold italic uppercase mt-2">Pan-India All-Access</h3>
+          <p class="font-display text-2xl font-bold text-white mt-1">₹2,499 <span class="text-xs font-sans font-normal text-zinc-400">/ mo</span></p>
+          <p class="text-xs text-zinc-400 mt-2">Unlimited cities, priority trial badges & verified profile boost.</p>
+        </button>
+      </div>
+
+      <!-- Gym Search Bar -->
+      <div class="mb-6 flex flex-col sm:flex-row gap-3">
+        <input id="gymSearch" type="text" placeholder="Search partner gyms or cities (e.g., IronWorks, Jabalpur, Pune)..." class="w-full rounded-lg border border-white/15 bg-obsidian px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-volt focus:outline-none" />
+        <select id="gymCityFilter" class="rounded-lg border border-white/15 bg-obsidian px-4 py-3 text-sm text-white focus:border-volt focus:outline-none">
+          <option value="All">All Cities</option>
+          <option value="Jabalpur">Jabalpur</option>
+          <option value="Bhopal">Bhopal</option>
+          <option value="Indore">Indore</option>
+          <option value="Pune">Pune</option>
+        </select>
+      </div>
+
+      <!-- Partner Gym Cards Grid -->
+      <div id="gymGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. INTERACTIVE SPORTS CAREER & TRIALS BOARD -->
+  <section id="careers" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-volt">Verified Career Module</p>
+        <h2 class="font-display text-4xl sm:text-5xl font-extrabold italic uppercase tracking-tight mt-1">
+          Live Trials, Jobs & Scholarships
+        </h2>
+      </div>
+      <!-- Category Filter Pills -->
+      <div id="careerFilters" class="flex flex-wrap gap-2">
+        <button data-cat="All" class="career-pill rounded-md bg-volt px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-obsidian">All</button>
+        <button data-cat="Trials" class="career-pill rounded-md border border-white/15 bg-charcoal px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-volt hover:text-volt">Trials</button>
+        <button data-cat="Coaching Jobs" class="career-pill rounded-md border border-white/15 bg-charcoal px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-volt hover:text-volt">Coaching Jobs</button>
+        <button data-cat="Scholarships" class="career-pill rounded-md border border-white/15 bg-charcoal px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-volt hover:text-volt">Scholarships</button>
+        <button data-cat="Certifications" class="career-pill rounded-md border border-white/15 bg-charcoal px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-volt hover:text-volt">Certifications</button>
+      </div>
+    </div>
+
+    <div id="careerGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <!-- Populated by JavaScript -->
+    </div>
+  </section>
+
+  <!-- 7. COMPETITIVE EDGE STRIP -->
+  <section class="border-y border-white/10 bg-charcoal/40 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <p class="text-xs font-bold uppercase tracking-widest text-volt">Why We Win</p>
+        <h2 class="font-display text-4xl sm:text-5xl font-extrabold italic uppercase tracking-tight mt-1">
+          The Unfair Athletic Advantage
+        </h2>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-white/10 bg-obsidian">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr class="border-b border-white/10 bg-charcoal text-xs uppercase tracking-widest text-zinc-400">
+              <th class="px-6 py-4 font-bold">Capability</th>
+              <th class="px-6 py-4 font-bold">Cult.fit</th>
+              <th class="px-6 py-4 font-bold">Local Single-Gym Apps</th>
+              <th class="px-6 py-4 font-extrabold text-volt bg-volt/5">IND FIT</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/10">
+            <tr>
+              <td class="px-6 py-4 font-semibold text-white">Pan-India & Tier 2/3 Portability</td>
+              <td class="px-6 py-4 text-zinc-400">Metro-heavy, limited network</td>
+              <td class="px-6 py-4 text-zinc-500">None (single branch)</td>
+              <td class="px-6 py-4 font-bold text-volt bg-volt/5">✓ Seamless Multi-City</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4 font-semibold text-white">Integrated Career & Trial Feed</td>
+              <td class="px-6 py-4 text-zinc-500">✕ Not available</td>
+              <td class="px-6 py-4 text-zinc-500">✕ Not available</td>
+              <td class="px-6 py-4 font-bold text-volt bg-volt/5">✓ Live Trials, Jobs & Grants</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4 font-semibold text-white">Verified Athletic Profile</td>
+              <td class="px-6 py-4 text-zinc-500">✕ Workout logs only</td>
+              <td class="px-6 py-4 text-zinc-500">✕ Attendance only</td>
+              <td class="px-6 py-4 font-bold text-volt bg-volt/5">✓ Portable Recruiter Resume</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4 font-semibold text-white">Multi-Sided Marketplace Value</td>
+              <td class="px-6 py-4 text-zinc-400">D2C / Franchise first</td>
+              <td class="px-6 py-4 text-zinc-400">Single gym utility</td>
+              <td class="px-6 py-4 font-bold text-volt bg-volt/5">✓ Users + Gyms + Recruiters</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FOR GYMS & RECRUITERS SPLIT CTA SECTION -->
+  <section id="for-gyms" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <!-- Gym Owners Card -->
+      <div class="relative overflow-hidden rounded-2xl border border-volt/30 bg-volt p-8 sm:p-10 text-obsidian flex flex-col justify-between">
+        <div>
+          <span class="inline-block rounded bg-obsidian px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-volt mb-4">For Gym Owners</span>
+          <h3 class="font-display text-4xl sm:text-5xl font-extrabold italic uppercase leading-none">
+            Fill Off-Peak Slots.<br />Get Paid Per Visit.
+          </h3>
+          <p class="mt-4 max-w-md text-sm font-medium text-obsidian/80 leading-relaxed">
+            Turn empty afternoon hours into predictable revenue with zero upfront marketing spend. Automated payouts, slot caps, and full control over peak hours.
+          </p>
+        </div>
+        <div class="mt-8">
+          <button onclick="openEarlyAccessModal('Gym Owner')" class="rounded-md bg-obsidian px-6 py-3.5 text-sm font-extrabold uppercase tracking-wider text-volt transition-transform hover:scale-105">
+            Partner Your Gym →
+          </button>
+        </div>
+      </div>
+
+      <!-- Academies & Recruiters Card -->
+      <div class="relative overflow-hidden rounded-2xl border border-white/15 bg-charcoal p-8 sm:p-10 text-white flex flex-col justify-between bg-racing-stripes">
+        <div>
+          <span class="inline-block rounded bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-volt mb-4">For Academies & Recruiters</span>
+          <h3 class="font-display text-4xl sm:text-5xl font-extrabold italic uppercase leading-none">
+            Scout Verified Talent.<br />Faster & Smarter.
+          </h3>
+          <p class="mt-4 max-w-md text-sm text-zinc-400 leading-relaxed">
+            Post official trials, scholarships, and coaching roles directly to committed athletes with verifiable consistency logs and federation-backed badges.
+          </p>
+        </div>
+        <div class="mt-8">
+          <button onclick="openEarlyAccessModal('Recruiter')" class="volt-glow rounded-md border border-volt bg-transparent px-6 py-3.5 text-sm font-extrabold uppercase tracking-wider text-volt transition-all hover:bg-volt hover:text-obsidian">
+            Post An Opportunity →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 2026–2028 ROADMAP TIMELINE -->
+  <section id="roadmap" class="border-t border-white/10 bg-charcoal/30 py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <p class="text-xs font-bold uppercase tracking-widest text-volt">2026 — 2028 Execution</p>
+        <h2 class="font-display text-4xl sm:text-5xl font-extrabold italic uppercase tracking-tight mt-1">
+          The Road To National Scale
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-4 relative">
+        <!-- Connecting line (Desktop) -->
+        <div class="hidden md:block absolute top-8 left-0 right-0 h-[2px] bg-white/10"></div>
+
+        <!-- Phase 1 -->
+        <div class="relative rounded-xl border border-volt/40 bg-obsidian p-6">
+          <div class="mb-4 inline-flex h-8 items-center rounded bg-volt px-3 font-display text-sm font-extrabold uppercase text-obsidian">Q1–Q2 2026</div>
+          <h4 class="font-display text-2xl font-bold uppercase">Pilot Launch</h4>
+          <p class="mt-2 text-xs text-zinc-400 leading-relaxed">Launch MVP in 2 university hubs. Onboard first 50 partner gyms & 10 local sports academies.</p>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="relative rounded-xl border border-white/10 bg-obsidian p-6 hover:border-volt/50 transition-colors">
+          <div class="mb-4 inline-flex h-8 items-center rounded bg-steel px-3 font-display text-sm font-bold uppercase text-white">Q3–Q4 2026</div>
+          <h4 class="font-display text-2xl font-bold uppercase">Regional Expansion</h4>
+          <p class="mt-2 text-xs text-zinc-400 leading-relaxed">Expand across Tier 2/3 clusters. Reach 15,000+ active users with automated per-visit payouts.</p>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="relative rounded-xl border border-white/10 bg-obsidian p-6 hover:border-volt/50 transition-colors">
+          <div class="mb-4 inline-flex h-8 items-center rounded bg-steel px-3 font-display text-sm font-bold uppercase text-white">2027</div>
+          <h4 class="font-display text-2xl font-bold uppercase">Federation & Careers</h4>
+          <p class="mt-2 text-xs text-zinc-400 leading-relaxed">Partner with 5+ state federations. Launch verified talent profiles & recruiter subscriptions.</p>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="relative rounded-xl border border-white/10 bg-obsidian p-6 hover:border-volt/50 transition-colors">
+          <div class="mb-4 inline-flex h-8 items-center rounded bg-steel px-3 font-display text-sm font-bold uppercase text-white">2028</div>
+          <h4 class="font-display text-2xl font-bold uppercase">Pan-India Scale</h4>
+          <p class="mt-2 text-xs text-zinc-400 leading-relaxed">1,000+ partner gyms nationwide, 200K+ monthly active users, and national trial booking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. FOOTER -->
+  <footer class="border-t border-white/10 bg-obsidian py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="flex h-8 w-8 items-center justify-center rounded bg-volt text-obsidian font-extrabold">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        </span>
+        <div>
+          <span class="font-display text-2xl font-extrabold italic tracking-tight">IND <span class="text-volt">FIT</span></span>
+          <p class="text-[11px] text-zinc-500">SPUT Tech Carnival 2026 • Business Plan Showcase</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs uppercase tracking-wider text-zinc-400">
+        <a href="#passes" class="hover:text-volt">Passes</a>
+        <a href="#careers" class="hover:text-volt">Careers</a>
+        <a href="#for-gyms" class="hover:text-volt">For Gyms</a>
+        <a href="#roadmap" class="hover:text-volt">Roadmap</a>
+      </div>
+
+      <p class="text-xs text-zinc-500">© 2026 IND FIT. Built for Indian Athletes.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL: QR CHECK-IN CONFIRMATION -->
+  <div id="checkInModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="modal-enter w-full max-w-sm rounded-2xl border border-volt bg-charcoal p-6 text-center shadow-2xl shadow-volt/20">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-volt text-obsidian">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h3 class="font-display text-3xl font-extrabold italic uppercase text-white">Check-In Approved!</h3>
+      <p id="checkInGymName" class="text-sm text-volt font-semibold mt-1"></p>
+      <p id="checkInCreditMsg" class="text-xs text-zinc-400 mt-2"></p>
+      <button onclick="closeCheckInModal()" class="mt-6 w-full rounded-md bg-volt py-3 text-xs font-extrabold uppercase tracking-wider text-obsidian hover:bg-voltDark">
+        Back To Simulator
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: EARLY ACCESS / PARTNER INQUIRY -->
+  <div id="earlyAccessModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="modal-enter relative w-full max-w-md rounded-2xl border border-white/20 bg-charcoal p-6 sm:p-8 shadow-2xl">
+      <button onclick="closeEarlyAccessModal()" class="absolute right-4 top-4 text-zinc-400 hover:text-volt">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <div id="eaFormContainer">
+        <p class="text-[11px] font-bold uppercase tracking-widest text-volt">Join The Pilot</p>
+        <h3 class="font-display text-3xl font-extrabold italic uppercase mt-1">Get Early Access</h3>
+        <p class="text-xs text-zinc-400 mt-1">Reserve your founding spot for the Q1–Q2 2026 university launch.</p>
+
+        <form id="earlyAccessForm" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">I am joining as a</label>
+            <select id="eaRole" class="w-full rounded-lg border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white focus:border-volt focus:outline-none">
+              <option value="Athlete">Athlete / Student</option>
+              <option value="Gym Owner">Gym Owner</option>
+              <option value="Recruiter">Academy / Recruiter</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">Email Address</label>
+            <input id="eaEmail" type="email" required placeholder="you@university.edu" class="w-full rounded-lg border border-white/15 bg-obsidian px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-volt focus:outline-none" />
+          </div>
+          <button type="submit" class="volt-glow w-full rounded-md bg-volt py-3 text-sm font-extrabold uppercase tracking-wider text-obsidian hover:bg-voltDark">
+            Lock In Early Access
+          </button>
+        </form>
+      </div>
+
+      <div id="eaSuccessContainer" class="hidden text-center py-4">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-volt text-obsidian">
+          <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-3xl font-extrabold italic uppercase text-white">You're On The List!</h3>
+        <p id="eaSuccessMsg" class="text-sm text-zinc-300 mt-2"></p>
+        <button onclick="closeEarlyAccessModal()" class="mt-6 w-full rounded-md border border-white/20 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:border-volt hover:text-volt">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[110] rounded-lg border border-volt bg-charcoal px-5 py-3.5 text-sm font-semibold text-white shadow-2xl shadow-volt/20 flex items-center gap-3">
+    <span class="h-2.5 w-2.5 rounded-full bg-volt"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- INTERACTIVE SCRIPT -->
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // State for Credit Pass Simulator
+    let currentTierCredits = 24;
+    let remainingCredits = 24;
+
+    const partnerGyms = [
+      { id: 1, name: 'IronWorks Arena', city: 'Jabalpur', tag: 'Strength & Power', cost: 2, rating: '4.9' },
+      { id: 2, name: 'Apex Strength Lab', city: 'Indore', tag: 'CrossFit & Hyrox', cost: 3, rating: '4.8' },
+      { id: 3, name: 'Pulse Athletics', city: 'Bhopal', tag: 'HIIT & Conditioning', cost: 2, rating: '4.7' },
+      { id: 4, name: 'Titan Fitness Hub', city: 'Pune', tag: 'Full Performance Gym', cost: 3, rating: '4.9' },
+    ];
+
+    const careerListings = [
+      { id: 1, category: 'Trials', title: 'MP State U-23 Athletics Selection Trial', org: 'MP Athletics Association', city: 'Bhopal', deadline: 'Jan 18, 2027', verified: true },
+      { id: 2, category: 'Coaching Jobs', title: 'Strength & Conditioning Coach (Part-Time)', org: 'Apex Sports Academy', city: 'Indore', deadline: 'Jan 25, 2027', verified: true },
+      { id: 3, category: 'Scholarships', title: 'Khelo India Grassroots Athlete Grant', org: 'SAI / Khelo India Desk', city: 'Pan-India', deadline: 'Feb 10, 2027', verified: true },
+      { id: 4, category: 'Certifications', title: 'Level-1 Certified Personal Trainer (NSQF)', org: 'SPEFL-SC India', city: 'Online / Hybrid', deadline: 'Rolling', verified: true },
+      { id: 5, category: 'Trials', title: 'University Zone Football Open Trials', org: 'Central Zone Sports Board', city: 'Jabalpur', deadline: 'Jan 30, 2027', verified: true },
+      { id: 6, category: 'Coaching Jobs', title: 'Assistant Boxing & Mobility Trainer', org: 'Titan Combat Club', city: 'Pune', deadline: 'Feb 05, 2027', verified: true },
+    ];
+
+    function updateCreditUI() {
+      document.getElementById('simCredits').textContent = remainingCredits;
+      document.getElementById('heroCreditsDisplay').textContent = remainingCredits;
+    }
+
+    function selectTier(tierKey, credits, name) {
+      currentTierCredits = credits;
+      remainingCredits = credits;
+      updateCreditUI();
+
+      // Update button styling
+      document.querySelectorAll('.tier-btn').forEach(btn => {
+        btn.classList.remove('border-2', 'border-volt', 'shadow-lg', 'shadow-volt/10');
+        btn.classList.add('border', 'border-white/15');
+      });
+      const activeBtn = document.getElementById(`tier-${tierKey}`);
+      activeBtn.classList.remove('border', 'border-white/15');
+      activeBtn.classList.add('border-2', 'border-volt', 'shadow-lg', 'shadow-volt/10');
+
+      showToast(`Switched to ${name} (${credits} credits loaded)`);
+    }
+
+    function resetCredits() {
+      remainingCredits = currentTierCredits;
+      updateCreditUI();
+      showToast('Simulator credits restored!');
+    }
+
+    function renderGyms() {
+      const query = document.getElementById('gymSearch').value.toLowerCase();
+      const city = document.getElementById('gymCityFilter').value;
+      const grid = document.getElementById('gymGrid');
+
+      const filtered = partnerGyms.filter(g => {
+        const matchesQuery = g.name.toLowerCase().includes(query) || g.city.toLowerCase().includes(query) || g.tag.toLowerCase().includes(query);
+        const matchesCity = city === 'All' || g.city === city;
+        return matchesQuery && matchesCity;
+      });
+
+      grid.innerHTML = filtered.map(g => `
+        <div class="card-volt-hover rounded-xl border border-white/10 bg-obsidian p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-400">
+              <span>${g.city}</span>
+              <span class="text-volt font-bold">★ ${g.rating}</span>
+            </div>
+            <h4 class="font-display text-2xl font-bold uppercase text-white mt-1">${g.name}</h4>
+            <p class="text-xs text-zinc-400 mt-0.5">${g.tag}</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+            <span class="font-display text-xl font-extrabold text-volt">${g.cost} <span class="text-[11px] font-sans font-medium text-zinc-400">credits</span></span>
+            <button onclick="simulateCheckIn('${g.name}', ${g.cost})" class="rounded bg-volt px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-obsidian hover:bg-voltDark active:scale-95">
+              Simulate QR Check-In
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-zinc-500">No partner gyms match your search.</div>`;
+      }
+    }
+
+    function simulateCheckIn(gymName, cost) {
+      if (remainingCredits < cost) {
+        showToast('Not enough credits! Reset or upgrade your tier.');
+        return;
+      }
+      remainingCredits -= cost;
+      updateCreditUI();
+
+      document.getElementById('checkInGymName').textContent = gymName;
+      document.getElementById('checkInCreditMsg').textContent = `${cost} credits deducted. You have ${remainingCredits} credits remaining on your pass.`;
+      document.getElementById('checkInModal').classList.remove('hidden');
+    }
+
+    function closeCheckInModal() {
+      document.getElementById('checkInModal').classList.add('hidden');
+    }
+
+    // Career Board Filtering
+    let activeCareerCat = 'All';
+    function renderCareers() {
+      const grid = document.getElementById('careerGrid');
+      const filtered = activeCareerCat === 'All'
+        ? careerListings
+        : careerListings.filter(item => item.category === activeCareerCat);
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="card-volt-hover rounded-xl border border-white/10 bg-charcoal p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="rounded bg-steel px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-volt">${item.category}</span>
+              ${item.verified ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-300"><svg class="h-3.5 w-3.5 text-volt" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Verified</span>` : ''}
+            </div>
+            <h4 class="font-display text-2xl font-bold uppercase leading-snug text-white">${item.title}</h4>
+            <p class="text-xs text-zinc-400 mt-1">${item.org} • ${item.city}</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+            <span class="text-[11px] font-medium text-zinc-400">Deadline: <strong class="text-white">${item.deadline}</strong></span>
+            <button onclick="quickApply('${item.title}')" class="rounded border border-volt/50 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-volt hover:bg-volt hover:text-obsidian transition-colors">
+              Quick Apply
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.career-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeCareerCat = pill.dataset.cat;
+        document.querySelectorAll('.career-pill').forEach(p => {
+          p.className = 'career-pill rounded-md border border-white/15 bg-charcoal px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:border-volt hover:text-volt';
+        });
+        pill.className = 'career-pill rounded-md bg-volt px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-obsidian';
+        renderCareers();
+      });
+    });
+
+    function quickApply(title) {
+      showToast(`Quick applied with Verified Profile: ${title}`);
+    }
+
+    // Early Access Modal
+    function openEarlyAccessModal(role) {
+      document.getElementById('eaRole').value = role;
+      document.getElementById('eaFormContainer').classList.remove('hidden');
+      document.getElementById('eaSuccessContainer').classList.add('hidden');
+      document.getElementById('earlyAccessModal').classList.remove('hidden');
+    }
+
+    function closeEarlyAccessModal() {
+      document.getElementById('earlyAccessModal').classList.add('hidden');
+    }
+
+    document.getElementById('earlyAccessForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const role = document.getElementById('eaRole').value;
+      const email = document.getElementById('eaEmail').value;
+      document.getElementById('eaFormContainer').classList.add('hidden');
+      document.getElementById('eaSuccessContainer').classList.remove('hidden');
+      document.getElementById('eaSuccessMsg').textContent = `Registered ${email} as a founding ${role}. We'll reach out ahead of our pilot launch.`;
+      document.getElementById('earlyAccessForm').reset();
+    });
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // Listeners & Initial Render
+    document.getElementById('gymSearch').addEventListener('input', renderGyms);
+    document.getElementById('gymCityFilter').addEventListener('change', renderGyms);
+
+    renderGyms();
+    renderCareers();
+  </script>
+</body>
+</html>
